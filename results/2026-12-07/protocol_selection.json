@@ -1,0 +1,28 @@
+{
+  "Criterion": "Mean B depth-one validation accuracy across all feedback conditions at 5000 updates",
+  "Threshold": 0.5,
+  "Mean": 1.0,
+  "Passed": true,
+  "Conditions": [
+    {
+      "Condition": "final",
+      "Depth1": 1.0,
+      "Depth3": 0.267578125,
+      "Steps": 5000
+    },
+    {
+      "Condition": "repeated",
+      "Depth1": 1.0,
+      "Depth3": 0.24609375,
+      "Steps": 5000
+    },
+    {
+      "Condition": "intermediate",
+      "Depth1": 1.0,
+      "Depth3": 0.994140625,
+      "Steps": 5000
+    }
+  ],
+  "TestScoresConsulted": false,
+  "SelectedFamily": "binding_pairs, embedding_scale=1.0"
+}

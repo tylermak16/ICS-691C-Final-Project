@@ -1,0 +1,48 @@
+# Provisional engineering benchmark, with independently generated validation data.
+train_data:
+  config: train_b.yaml
+  num_examples: 1536
+  seed: 1701
+validation_data:
+  config: train_b.yaml
+  num_examples: 384
+  seed: 2701
+tokenizer:
+  mode: lexical
+model:
+  num_layers: 2
+  embedding_dim: 64
+  num_heads: 4
+  feedforward_dim: 128
+  max_length: 256
+  positional_encoding: sinusoidal
+  dropout: 0.1
+  norm_first: true
+  causal: false
+heads:
+  answer:
+    layer: 2
+    num_classes: 16
+    readout: cls
+    hidden_dim: 0
+losses:
+  - head: answer
+    target: answer
+    kind: cross_entropy
+    weight: 1.0
+prediction_head: answer
+training:
+  max_steps: 200
+  batch_size: 32
+  seed: 1234
+  learning_rate: 0.001
+  weight_decay: 0.01
+  gradient_clip: 1.0
+  device: cuda
+  deterministic: true
+  cpu_threads: 4
+  log_every: 10
+  validate_every: 50
+  checkpoint_every: 50
+  warmup_steps: 10
+  gpu_poll_seconds: 1.0

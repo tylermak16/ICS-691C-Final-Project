@@ -1,0 +1,18 @@
+# Balanced length counts require num_examples divisible by 3.
+num_examples: 12
+chain_lengths: [1, 2, 3]
+seed: 200
+length_sampling: balanced
+num_bindings: 16
+variable_pool_size: 64
+value_pool_size: 16
+distractor_reference_probability: 0.5
+serialization:
+  format: assignments
+  query_position: last
+  shuffle_bindings: true
+  binding_separator: " ; "
+  assignment_separator: " = "
+  query_prefix: "query = "
+  variable_prefix: v
+  value_prefix: val

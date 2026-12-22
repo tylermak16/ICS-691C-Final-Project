@@ -1,0 +1,31 @@
+[project]
+name = "compositional-generalization"
+version = "0.0.1"
+description = "Matched Transformer supervision experiments on variable binding"
+requires-python = "==3.13.*"
+dependencies = [
+    "torch==2.14.1+cu130",
+    "numpy",
+    "matplotlib",
+    "pyyaml",
+    "tensorboard",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu130" }
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

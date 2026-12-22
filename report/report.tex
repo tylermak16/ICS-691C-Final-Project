@@ -1,0 +1,257 @@
+% From report/ run pdflatex -jobname=ICS-691C-Final-Report report.tex twice. Figures are in the versioned results snapshot.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=0.92in,top=0.88in,bottom=0.85in,headheight=14pt]{geometry}
+\usepackage{times,graphicx,booktabs,amsmath}
+\graphicspath{{../results/2026-12-07/}}
+\setlength\parindent{0pt}
+\setlength\parskip{4pt}
+\setlength\abovedisplayskip{5pt}
+\setlength\belowdisplayskip{5pt}
+\renewcommand{\arraystretch}{1.12}
+\pagestyle{myheadings}
+\markright{\small Tyler Mak \hfill Learning feedback and compositional generalization\hfill}
+\newcommand{\captext}[2]{\par{\small\textbf{#1.} #2\par}}
+\newcommand{\pmv}[2]{\ensuremath{#1\,{\pm}\,#2}}
+\newcommand{\topic}[1]{\par\textbf{#1.}\enspace}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+\rule{\linewidth}{1.2pt}\\[8pt]
+{\LARGE\bfseries How Does Learning Feedback Shape\\[3pt] Compositional Generalization in Transformers?}\\[8pt]
+Tyler Mak \quad $\cdot$ \quad ICS 691C, Generative AI Models \quad $\cdot$ \quad Fall 2026\\[3pt]
+\rule{\linewidth}{0.5pt}
+\end{center}
+\begin{quotation}\small
+\textbf{Abstract.}
+Given 16 shuffled variable bindings and a query, a three-layer Transformer predicts the terminal value reached by following references. Each seed used 32,768 synthetic training examples at depth three (A) or 32,769 divided equally across depths one to three (B). Across three matched seeds, B models first reached 95\% depth-three validation accuracy after an average of 3,583 updates with intermediate targets, 7,917 with final-only feedback, and 15,333 with repeated final answers. On the original test set, a rule that ignored the query achieved 100\% at depth eight. When two equal-length chains ended in different values, B models with intermediate feedback scored 100.0\% at depth three and 20.1\% at depth eight. Intermediate feedback accelerated learning at familiar depths. The models did not demonstrate robust length extrapolation.
+\end{quotation}
+\section{Introduction}
+This project was motivated by the way people break complex ideas into smaller parts and recombine them to solve unfamiliar problems. The goal was to study \emph{compositional generalization} in Transformers by testing whether a model can reuse learned operations on new combinations of familiar inputs.
+
+Consider a table containing $A\to C$, $C\to F$, and $F\to 4$. A learner asked for the value of $A$ could follow each reference. It could also guess the value reached by the most variables in the table. Both strategies can return 4, but only the first must change its answer when a different query leads elsewhere.
+
+This task builds on Wu, Geiger, and Milli\`ere [1], who trained a Transformer to follow chains of variable assignments in symbolic programs containing distractors. Here a symbolic resolver supplies exact labels for each lookup, allowing the training signal to vary while the task stays fixed.
+
+The hypothesis was that feedback on each lookup would help the model learn a reusable procedure. The comparisons used feedback on the final answer either at the last layer alone or at every layer.
+
+The evaluation separates \emph{recombination}, following familiar bindings in new combinations at a trained depth, from \emph{length extrapolation}, following more links than appeared in training.
+
+\section{Methods}
+\subsection{Task and data generation}
+Each example contains a query and 16 shuffled bindings. The generator samples 16 distinct variables from 64, links the first $d$ in order and assigns the last one a uniformly sampled value from 16 terminals. The query is the first variable. Depth $d$ counts every lookup, including the terminal lookup. Thus $A\to C\to F\to 4$ has depth three.
+
+For each remaining variable, the generator either points to a uniformly sampled existing variable or draws a terminal value, each with probability 0.5. This construction prevents cycles. It also gives the planted chain an advantage because later variables can join it.
+\newpage
+\subsection{Data splits and matched comparisons}
+Training, validation and test contexts were generated separately. Experiment A used 32,768 depth-three training contexts. Experiment B used 10,923 contexts at each of depths one, two and three, shuffled together (32,769 total). Validation followed the corresponding training distribution with 1,536 examples per seed. A and B shared a separate test set of 1,024 contexts at each depth from one through eight per seed. Depths one and two therefore test transfer to shorter chains only in A.
+
+An audit compared sorted sets of bindings, ignoring both row order and query identity. It found no repeated contexts among 230,403 primary training, validation and test contexts. The same path can occur with different distractors, and renaming variables can preserve graph structure. The composition test below imposes a stricter path constraint.
+
+\subsection{Encoder and supervision}
+The Transformer encoder [2] uses three pre-normalized layers. Bidirectional attention lets the query access a binding wherever it appears in the shuffled table. Pairing each variable with its target in one row preserves their association without requiring the model to infer token boundaries.
+
+Identifiers are unitless categories. Their numeric indices carry no ordering and require no scaling or imputation. Each complete table is shuffled once during generation. Concatenating two shared 32-dimensional identifier embeddings yields a 64-dimensional vector. The first row combines the query, a placeholder for the unused second field and a learned marker. The model receives these 17 rows with sinusoidal positions. The training code builds targets from the saved trajectory separately. No trajectory or depth label enters the encoder.
+
+Each layer uses four attention heads, a 128-unit feedforward hidden layer with GELU and dropout of 0.1. After each layer, an independent layer normalization and linear classifier read the query row. Every model has 119,184 parameters, including all three classifiers. Each classifier scores 64 variables and 16 terminal values. For bindings $X$ and query $q$, the final softmax estimates $p_\theta(y\mid X,q)$. The label is deterministic. The probabilities express the model's relative confidence across classes. The highest-scoring class wins, and a variable prediction counts as an error.
+
+\captext{Table 1}{Training targets for query $A$ on $A\to C\to F\to 4$. A dash means that the classifier contributes no loss.}
+\begin{center}
+\begin{tabular*}{.9\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule Feedback & Layer 1 & Layer 2 & Layer 3\\\midrule
+Final only & --- & --- & 4\\
+Repeated final & 4 & 4 & 4\\
+Intermediate & $C$ & $F$ & 4\\\bottomrule
+\end{tabular*}
+\end{center}
+For intermediate supervision, a terminal remains the target after the chain ends. For example, $A\to C\to 4$ gives $(C,4,4)$. On depth-one examples the two three-head conditions have identical targets. For supervised layers $S$, logits $z_\ell$ and labels $y_\ell$, the per-example loss is
+\[
+  \mathcal L = -\frac{1}{|S|}\sum_{\ell\in S}
+   \log\bigl(\mathrm{softmax}(z_\ell)_{y_\ell}\bigr).
+\]
+Averaging gives the final head weight 1 in final-only training and $1/3$ otherwise. It leaves differences in target difficulty and gradient magnitude between conditions.
+
+\topic{Matching}The 18 primary runs crossed two training distributions, three feedback conditions and seeds 11, 22 and 33. Within each distribution and seed, conditions shared initial weights, data, batch order and dropout randomness.
+\newpage
+\subsection{Hyperparameter selection and training}
+Manual calibration compared three input configurations on the same seed-11 splits. Each configuration ran once for each combination of training distribution and feedback (six runs). The six paired runs continued into the primary study. Counting each training trajectory once gives 12 flat calibrations, 18 primary runs and eight exploratory loss variants, or 38 runs excluding implementation checks.
+
+\captext{Table 2}{Settings considered and primary configuration. Input format and embedding multiplier were tested in the combinations below. Update counts are successive checkpoints.}
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule Parameter & Values considered & Primary setting\\\midrule
+Input format & Flat tokens, paired rows & Paired rows\\
+Embedding multiplier & $8=\sqrt{64}$ or 1 for flat, 1 for paired & 1\\
+Update budget & 5,000, 10,000, 20,000 & 20,000\\
+Layers / width / heads & Fixed & 3 / 64 / 4\\
+Feedforward width / dropout & Fixed & 128 / 0.1\\
+Batch size / gradient norm limit & Fixed & 32 / 1\\
+Learning rate / weight decay & Fixed & 0.001 / 0.01\\\bottomrule
+\end{tabular*}
+\end{center}
+\topic{Representation}The criterion for extending a configuration to more seeds was mean B depth-one validation accuracy above 50\% across the three feedback conditions at 5,000 updates. Flat tokens scored 17.5\% with multiplier 8 and 20.4\% with multiplier 1. Paired rows scored 100\%. Pairing also changed sequence length, query placement and embedding parameters, so the comparison cannot isolate the effect of grouping.
+
+\topic{Budget}In A, seed-11 depth-three validation accuracy increased from roughly 52\% to 69\% for final-only and from 24\% to 37\% for repeated-final between 5,000 and 10,000 updates. Continued improvement motivated a common extension to 20,000 updates (640,000 presentations). All primary runs used the last checkpoint. Model test scores were unavailable during preprocessing, model selection and budget decisions. Reuse of validation data may favor the selected configuration on that split.
+
+\topic{Optimizer}AdamW used a constant learning rate, $\beta=(0.9,0.999)$ and $\epsilon=10^{-8}$. Training used deterministic FP32 on an RTX 4060 Laptop GPU.
+
+\subsection{Evaluation and controls}
+\topic{Learning efficiency}Validation ran every 250 updates. The first observed depth-three accuracy of at least 95\% defined a crossing, even if accuracy later fell. Runs below threshold throughout were censored at 20,000 updates. Crossing times are averaged only when all three seeds reached the threshold.
+
+\topic{Query dependence}The largest-basin rule resolves every variable, counts how many reach each terminal and chooses the most frequent terminal, splitting credit uniformly across ties. It never reads the query. The shortcut-inconsistent subset includes cases where the correct value is outside the unique largest basin or the largest count is tied. A second test plants two chains of equal depth with different terminal values, then selects either start with equal probability. Any predictor ignoring the query has at most 50\% expected accuracy on this test. This control also changes the distribution of graphs.
+
+\topic{Aggregation}Accuracy is the fraction of exact final answers. Multi-depth summaries weight depths equally within each seed. Performance tables report means and sample standard deviations across three seeds, which vary both initialization and data. These spreads are descriptive.
+
+\newpage
+\section{Results}
+\subsection{Learning efficiency}
+Intermediate supervision reached 95\% depth-three validation accuracy earliest in B. In A it was the only condition to reach it on all three seeds. Restricting B validation to shortcut-inconsistent cases preserved the ordering between intermediate and final-only training (\pmv{3,833}{144} versus \pmv{8,417}{1,665} updates). Repeated-final reached that threshold on two seeds.
+
+\begin{center}
+\includegraphics[width=\linewidth]{learning_efficiency.pdf}
+\end{center}
+\captext{Figure 1}{Depth-three validation accuracy for A (top) and B (bottom) across three seeds. Bands show sample standard deviations. Each panel plots the same checkpoints against a different measure of training cost.}
+
+\captext{Table 3}{First crossing of 95\% depth-three validation accuracy on the original generator. Time includes validation and logging during training and excludes idle gaps between sessions.}
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcrrr@{}}
+\toprule Train & Feedback & Reached & Updates & Examples presented & Seconds\\\midrule
+A & Final only & 1/3 & --- & --- & ---\\
+A & Repeated final & 0/3 & --- & --- & ---\\
+A & Intermediate & 3/3 & \pmv{1,917}{144}&\pmv{61,333}{4,619}&\pmv{33}{3}\\\midrule
+B & Final only & 3/3 &\pmv{7,917}{1,010}&\pmv{253,333}{32,332}&\pmv{112}{13}\\
+B & Repeated final & 3/3 &\pmv{15,333}{1,876}&\pmv{490,667}{60,044}&\pmv{266}{35}\\
+B & Intermediate & 3/3 &\pmv{3,583}{144}&\pmv{114,667}{4,619}&\pmv{63}{5}\\\bottomrule
+\end{tabular*}
+\end{center}
+\topic{Sensitivity to loss weighting}Eight additional seed-11 runs examined masking of early or post-termination losses and weaker auxiliary weights. Each ran for 20,000 updates. Experiment A's repeated-final depth-three test accuracy rose from 68.6\% to 99.7\% when layer one received no loss. Keeping all heads but weighting them in the ratio $1:1:10$ yielded 93.2\%. The primary contrast therefore depends on where the loss is applied and how strongly the auxiliary heads contribute. These single-seed comparisons cannot isolate the effect of target specificity.
+\newpage
+\subsection{Generalization across depths}
+In A, intermediate supervision achieved 100\% at the trained depth but only 29.5\% across the two shorter depths. B's final-only and intermediate models finished within 0.1 percentage points at depth three despite their different learning times.
+
+\begin{center}
+\includegraphics[width=.90\linewidth]{accuracy_vs_depth.pdf}
+\end{center}
+\captext{Figure 2}{Final-answer accuracy on the original generator. Thin lines show individual seeds. Shading marks training depths. Each depth contains 1,024 test examples per seed.}
+
+\captext{Table 4}{Test accuracy (\%) by depth. The two-chain baseline is the expected query-blind ceiling.}
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule &&\multicolumn{3}{c}{Original depth}&\multicolumn{2}{c}{Two-chain depth}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-7}
+Train&Feedback&1--2&3&4--8&3&8\\\midrule
+A&Final only&\pmv{65.4}{0.4}&\pmv{94.1}{1.8}&\pmv{95.1}{0.1}&\pmv{73.4}{9.4}&\pmv{49.3}{0.6}\\
+A&Repeated final&\pmv{58.4}{0.8}&\pmv{69.0}{1.7}&\pmv{75.6}{0.7}&\pmv{43.4}{0.3}&\pmv{49.2}{0.9}\\
+A&Intermediate&\pmv{29.5}{2.1}&\pmv{100.0}{0.0}&\pmv{18.7}{1.2}&\pmv{100.0}{0.0}&\pmv{24.4}{1.6}\\\midrule
+B&Final only&\pmv{100.0}{0.0}&\pmv{99.9}{0.1}&\pmv{58.8}{17.9}&\pmv{99.9}{0.2}&\pmv{37.4}{5.6}\\
+B&Repeated final&\pmv{99.9}{0.2}&\pmv{97.9}{2.0}&\pmv{73.4}{1.5}&\pmv{96.0}{2.8}&\pmv{50.2}{1.5}\\
+B&Intermediate&\pmv{100.0}{0.0}&\pmv{100.0}{0.1}&\pmv{24.8}{7.4}&\pmv{100.0}{0.1}&\pmv{20.1}{6.3}\\\midrule
+\multicolumn{2}{@{}l}{Largest basin}&\pmv{69.5}{0.2}&\pmv{92.1}{0.2}&\pmv{99.4}{0.1}&50.0&50.0\\\bottomrule
+\end{tabular*}
+\end{center}
+\topic{Original generator}A's final-only model averaged 95.1\% across depths four through eight. The largest-basin rule averaged 99.4\% and reached 100\% at depth eight. Each extra variable on the planted chain adds another vote for its terminal. At depth three, 312 original examples across seeds contradicted the shortcut or involved a tie. On those examples, A scored \pmv{79.0}{8.8}\% with final-only, \pmv{21.6}{3.4}\% with repeated-final and \pmv{100.0}{0.0}\% with intermediate supervision.
+
+\topic{Two-chain control}At depth eight, A's final-only model scored 49.3\%. Both intermediate models fell below 25\%. Models can score below 50\% by predicting classes outside the two candidate answers.
+\newpage
+\subsection{Recombination at a fixed depth}
+A separate evaluation held depth at three and varied the familiarity of adjacent bindings. For $A\to C\to F\to 4$, the two windows are $(A\to C,C\to F)$ and $(C\to F,F\to 4)$. Each individual binding had appeared somewhere in training, but the complete named path had never occurred in a training context. The familiar, mixed and novel groups contained two, one and zero previously observed windows, respectively. Each group had 512 examples per seed with equal counts for all terminal values.
+
+This adaptation of distribution-based compositionality assessment (DBCA) [3] treats a symbol and its role as an atom and a connected sequence of named bindings as a compound. It uses unweighted paths in place of weighted rule subgraphs. The three groups retain the original generator's structural shortcut.
+
+\captext{Table 5}{Depth-three accuracy (\%) by number of familiar windows. The reference uses 512 ordinary examples per seed without path filtering or enforced answer balance.}
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule Train&Feedback&Familiar (2)&Mixed (1)&Novel (0)&Reference\\\midrule
+A&Final only&\pmv{94.7}{1.8}&\pmv{94.1}{1.6}&\pmv{93.9}{3.9}&\pmv{93.9}{2.0}\\
+A&Repeated final&\pmv{68.2}{0.8}&\pmv{66.3}{2.4}&\pmv{66.3}{0.7}&\pmv{67.6}{2.4}\\
+A&Intermediate&\pmv{100.0}{0.0}&\pmv{100.0}{0.0}&\pmv{100.0}{0.0}&\pmv{100.0}{0.0}\\\midrule
+B&Final only&\pmv{99.9}{0.1}&\pmv{100.0}{0.0}&\pmv{99.9}{0.1}&\pmv{100.0}{0.0}\\
+B&Repeated final&\pmv{98.0}{1.6}&\pmv{97.9}{1.4}&\pmv{98.1}{1.3}&\pmv{97.7}{1.2}\\
+B&Intermediate&\pmv{100.0}{0.0}&\pmv{100.0}{0.0}&\pmv{100.0}{0.0}&\pmv{99.9}{0.1}\\\bottomrule
+\end{tabular*}
+\end{center}
+Both intermediate models averaged 100.0\% in each controlled group. Even A's final-only model differed by just 0.8 percentage points between familiar and novel groups. The test establishes performance on unseen named combinations, but leaves open whether a model used the query to reconstruct the path.
+
+\subsection{Compound divergence under ordinary sampling}
+\begingroup\small
+With 64 variables and 16 terminals, the same three lookups can take $64\times63\times62\times16=3{,}999{,}744$ different named forms. Even A's 32,768 training queries cover at most about 0.82\% of them.
+
+To estimate how much divergence ordinary sampling produces, each training set was held fixed and compared with 20 fresh samples of 512 depth-three examples from the original generator. For empirical frequencies $p$ in training and $q$ in a fresh sample, the compound score was
+\[
+ D = 1-\sum_c p(c)^{0.1}q(c)^{0.9}.
+\]
+The score ranges from zero for identical distributions to one for disjoint sets of compounds. Here the counts come from queried paths. The familiarity groups in Table 5 instead check whether a window occurs anywhere in a training table, including among distractors.
+
+\captext{Table 6}{Divergence for ordinary depth-three samples, without novelty filtering. Each cell gives the median over 20 draws for one fixed training set. B uses its full mixed-depth training set.}
+\begin{center}\small
+\begin{tabular*}{.93\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule Training & Compound & Seed 11 & Seed 22 & Seed 33\\\midrule
+A & Two adjacent bindings & 0.824 & 0.825 & 0.826\\
+A & Complete three-binding path & 0.996 & 0.995 & 0.996\\\midrule
+B & Two adjacent bindings & 0.883 & 0.883 & 0.877\\
+B & Complete three-binding path & 0.999 & 0.999 & 0.999\\\bottomrule
+\end{tabular*}
+\end{center}
+In A, complete-path divergence approaches one even with identical sampling rules. Named paths can be rare while the computation stays the same. In B, the training depth mixture also affects window frequencies.
+\endgroup
+
+\newpage
+\section{Discussion}
+\subsection{Learning speed and credit assignment}
+In Experiment B, final-only and intermediate models finished within 0.1 percentage points of each other on the original depth-three test. Their learning curves differed much earlier. Intermediate supervision took about 55\% fewer updates than final-only and 77\% fewer than repeated-final to first reach 95\% depth-three validation accuracy. These reductions compare the three-seed means in Table 3.
+
+One possible explanation is easier credit assignment. For $A\to C\to F\to 4$, feedback on the final answer tells the model how much probability it assigned to 4. It gives no direct indication of whether the error arose in finding $C$, following $C$ to $F$, or retrieving 4. Intermediate targets give the first two layers a separate learning signal for each of those earlier lookups.
+
+The advantage also appeared in elapsed time. The mean time to threshold was 63 seconds with intermediate feedback, 112 with final-only and 266 with repeated-final. The reduction relative to final-only was about 44\% by time, smaller than the 55\% reduction by updates. Computing auxiliary losses and their gradients takes time, and the timings include diagnostics. These measurements establish a time saving on this setup without isolating the cost of the auxiliary heads.
+
+\subsection{Feedback placement and target difficulty}
+Repeated-final and intermediate supervision both apply three losses. Their first layers face different tasks. The repeated-final objective rewards a representation from which the terminal value is already predictable after one layer. The intermediate objective only asks for the next variable. Both models receive gradients from later layers, so pressure to expose the answer early could compete with features that help subsequent lookups.
+
+\captext{Table 7}{Experiment A, repeated-final supervision, seed 11. Weights multiply the per-layer cross-entropies. Test accuracy after 20,000 updates is shown for the original and two-chain tests at the indicated depths.}
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule Loss & Layer 1 & Layer 2 & Layer 3 & Original 3 & Two-chain 3 & Two-chain 8\\\midrule
+Equal weights & $1/3$ & $1/3$ & $1/3$ & 68.6\% & 43.3\% & 50.2\%\\
+First loss removed & 0 & $1/2$ & $1/2$ & 99.7\% & 98.2\% & 51.9\%\\
+Weaker auxiliary losses & $1/12$ & $1/12$ & $10/12$ & 93.2\% & 68.8\% & 53.0\%\\\bottomrule
+\end{tabular*}
+\end{center}
+Removing the first loss raised two-chain accuracy from 43.3\% to 98.2\% at depth three, yet depth-eight accuracy changed by only 1.7 percentage points. Reducing both early weights also improved depth-three performance. Both changes increased the final head's relative weight. One seed cannot distinguish relief from conflicting gradients from a benefit of emphasizing the final prediction. Target difficulty and label entropy also differ across conditions, so counting supervised heads alone gives an incomplete measure of feedback.
+
+\subsection{A solution for three lookups}
+A model could learn a fixed sequence of operations, with each layer specializing in one position along the chain. Such a solution would explain how intermediate supervision could speed up learning and support new combinations at depth three while failing on a fourth lookup. A's 100.0\% intermediate accuracy at depth three and 29.5\% on shorter chains also suggest sensitivity to where the terminal appears. The scores cannot establish a one-lookup-per-layer mechanism. Even a probe that recovers the correct variable would leave open whether later layers use it.
+
+\newpage
+\subsection{Structural shortcuts and length extrapolation}
+\setlength\parskip{3pt}
+At depth eight, A's final-only model scored \pmv{97.4}{0.6}\% on the original test and \pmv{49.3}{0.6}\% on the two-chain test. The original tables allowed a query-blind rule to score 100\%. With two equally likely queries leading to different terminals, the same information cannot support more than 50\% accuracy in expectation.
+
+The highest mean two-chain accuracy at depth eight was \pmv{50.2}{1.5}\% for B's repeated-final model, barely above that ceiling. The control also changes graph structure. Partial lookup and positional cues could produce similar scores, so the drop cannot identify a specific shortcut.
+
+\subsection{Limitations}
+Of 640,000 presentations per run, all required three lookups in A and about 213,333 did in B. Depth diversity and depth-three exposure therefore varied together. Equal budgets also produced unequal task competence, complicating comparisons of transfer.
+
+Three matched seeds give limited precision. The loss variants used one seed, and the entire study used a small synthetic task with a fixed three-layer encoder. Transfer to larger language models or natural reasoning tasks remains uncertain.
+
+\subsection{Future work}
+\begingroup\small
+Feedback may help most when the model has enough computation and has learned representations that support the target. This study varied placement across layers and held timing fixed.
+
+\topic{Feedback curriculum}Compare early intermediate feedback that gradually fades with delayed auxiliary feedback after a period of final-only training. Matching the total auxiliary weight over training would help separate timing from the amount of feedback.
+
+\topic{Shared computation}A fixed encoder may need to combine multiple lookups within a layer. A shared block could instead update the same state repeatedly. Varying the number of iterations at test time would test whether extra iterations help on longer chains. Comparisons should account for parameter count, computation, training exposure and depth-three competence.
+
+\topic{Multiple chains}With $N$ symmetric chains, distinct answers and a uniform choice of query, the query-blind ceiling falls to $1/N$. At depth eight, three disjoint chains require at least 24 bindings. A matched two-chain control at the larger context size would help separate the effects of more chains and more bindings.
+
+\endgroup
+\section{Conclusion}
+This project asked whether a Transformer could reuse learned operations in unfamiliar situations. Intermediate feedback accelerated learning, and both intermediate models achieved 100\% accuracy on novel combinations of familiar bindings at depth three. Structural shortcuts leave open how they solved those examples.
+
+When the number of required operations changed, transfer was limited. On the two-chain test, intermediate models went from 100\% accuracy at depth three to 24.4\% in A and 20.1\% in B at depth eight. Success with new combinations at a familiar depth did not establish that the models could repeat the lookup procedure beyond their training experience.
+
+\par\small
+\textbf{References}\par
+[1] Yiwei Wu, Atticus Geiger, and Rapha\"el Milli\`ere (2025). How Do Transformers Learn Variable Binding in Symbolic Programs? \emph{Proceedings of the 42nd International Conference on Machine Learning}, PMLR 267, 67284--67299.\\[3pt]
+[2] A. Vaswani et al. (2017). Attention Is All You Need. \emph{Advances in Neural Information Processing Systems}, 30.\\[3pt]
+[3] D. Keysers et al. (2020). Measuring Compositional Generalization: A Comprehensive Method on Realistic Data. \emph{International Conference on Learning Representations}.
+\end{document}

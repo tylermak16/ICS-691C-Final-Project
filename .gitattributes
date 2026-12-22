@@ -1,0 +1,4 @@
+* text=auto eol=lf
+
+# Preserve audited artifact bytes so SNAPSHOT.json hashes survive Git checkout.
+/results/** -text whitespace=cr-at-eol

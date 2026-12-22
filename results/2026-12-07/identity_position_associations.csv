@@ -1,0 +1,13 @@
+seed,split,feature,count,empirical_answer_mutual_information_bits,permutation_null_mean_bits,permutation_null_q95_bits,interpretation
+seed11,A_train,query_variable,32768,0.020672187536868947,0.020836240265939044,0.02225965209378842,"descriptive finite-sample association; position is an oracle audit label, not an input feature"
+seed11,A_train,answer_binding_position,32768,0.005349389979619978,0.005025676453762484,0.005787639951714096,"descriptive finite-sample association; position is an oracle audit label, not an input feature"
+seed11,B_train,query_variable,32769,0.02068514176915137,0.02112315808668761,0.022579197901612693,"descriptive finite-sample association; position is an oracle audit label, not an input feature"
+seed11,B_train,answer_binding_position,32769,0.004772494622452328,0.004885178139915958,0.005439044167078988,"descriptive finite-sample association; position is an oracle audit label, not an input feature"
+seed22,A_train,query_variable,32768,0.020206959346943165,0.020874102250761785,0.022100038035517945,"descriptive finite-sample association; position is an oracle audit label, not an input feature"
+seed22,A_train,answer_binding_position,32768,0.00513909439368998,0.005086441843411027,0.005815787560601482,"descriptive finite-sample association; position is an oracle audit label, not an input feature"
+seed22,B_train,query_variable,32769,0.018648879480387848,0.020721401068532153,0.021826303110399615,"descriptive finite-sample association; position is an oracle audit label, not an input feature"
+seed22,B_train,answer_binding_position,32769,0.004531869626779539,0.0048683447566546965,0.005644733608382114,"descriptive finite-sample association; position is an oracle audit label, not an input feature"
+seed33,A_train,query_variable,32768,0.02175839327006912,0.02065838048715518,0.02205186605456344,"descriptive finite-sample association; position is an oracle audit label, not an input feature"
+seed33,A_train,answer_binding_position,32768,0.004693412839280597,0.0051058492999032975,0.005551615422449796,"descriptive finite-sample association; position is an oracle audit label, not an input feature"
+seed33,B_train,query_variable,32769,0.020533455185763216,0.02048248406528108,0.02174093877431451,"descriptive finite-sample association; position is an oracle audit label, not an input feature"
+seed33,B_train,answer_binding_position,32769,0.004204701427194202,0.004957047635510659,0.005794956565092946,"descriptive finite-sample association; position is an oracle audit label, not an input feature"

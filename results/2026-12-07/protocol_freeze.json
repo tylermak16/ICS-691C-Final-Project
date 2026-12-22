@@ -1,0 +1,53 @@
+{
+  "ArchitectureAndBudgetFrozen": true,
+  "FinalSteps": 20000,
+  "Seeds": [
+    11,
+    22,
+    33
+  ],
+  "BatchSize": 32,
+  "InputRepresentation": "binding_pairs",
+  "EmbeddingScale": 1.0,
+  "Rationale": "Depth-three terminal-only validation remains below 80% and has improved from 5000 to 10000; bounded common convergence extension.",
+  "ModelTestScoresConsulted": false,
+  "ValidationGate": [
+    {
+      "Run": "A_final_seed11",
+      "Step": 10000,
+      "Depth3": 0.6907552083333334,
+      "InconsistentDepth3": 0.3254437869822485
+    },
+    {
+      "Run": "A_repeated_seed11",
+      "Step": 10000,
+      "Depth3": 0.3704427083333333,
+      "InconsistentDepth3": 0.1242603550295858
+    },
+    {
+      "Run": "A_intermediate_seed11",
+      "Step": 10000,
+      "Depth3": 1.0,
+      "InconsistentDepth3": 1.0
+    },
+    {
+      "Run": "B_final_seed11",
+      "Step": 10000,
+      "Depth3": 1.0,
+      "InconsistentDepth3": 1.0
+    },
+    {
+      "Run": "B_repeated_seed11",
+      "Step": 10000,
+      "Depth3": 0.6875,
+      "InconsistentDepth3": 0.32727272727272727
+    },
+    {
+      "Run": "B_intermediate_seed11",
+      "Step": 10000,
+      "Depth3": 0.998046875,
+      "InconsistentDepth3": 1.0
+    }
+  ],
+  "RecordedUtc": "2026-12-07T13:26:41.1135917Z"
+}

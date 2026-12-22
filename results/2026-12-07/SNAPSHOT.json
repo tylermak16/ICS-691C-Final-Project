@@ -1,0 +1,231 @@
+{
+  "exported_utc": "2026-12-07T10:02:26.63755-10:00",
+  "source_root": "outputs/study_table",
+  "base_commit": "9895470",
+  "artifact_checks_passed": 491,
+  "files": [
+    {
+      "file": "accuracy_by_run.csv",
+      "source": "outputs/study_table/analysis/accuracy_by_run.csv",
+      "sha256": "fd57858f4d354ca35d17ddbcbc46ca610a54ccf515a626363683d6f71d7ac9e5",
+      "bytes": 17342
+    },
+    {
+      "file": "accuracy_aggregate.csv",
+      "source": "outputs/study_table/analysis/accuracy_aggregate.csv",
+      "sha256": "887989cc54654053cfdcac483f9768a2f62eaffc0be312ea1d4342a75fbc7cb4",
+      "bytes": 2462
+    },
+    {
+      "file": "controlled_accuracy_aggregate.csv",
+      "source": "outputs/study_table/analysis/controlled_accuracy_aggregate.csv",
+      "sha256": "39de62374d1f599c12e505d2e07864e3474c695bc001601b528dbe814ce46f3f",
+      "bytes": 21302
+    },
+    {
+      "file": "paired_condition_differences_aggregate.csv",
+      "source": "outputs/study_table/analysis/paired_condition_differences_aggregate.csv",
+      "sha256": "6bbc244fef98f839eef910967d24149d0142bcea6fe75049778389cbadecae5e",
+      "bytes": 3269
+    },
+    {
+      "file": "paired_training_distribution_differences_aggregate.csv",
+      "source": "outputs/study_table/analysis/paired_training_distribution_differences_aggregate.csv",
+      "sha256": "678835451fa63aeaa3fa338777d6455adf0dca1bcb17be1aa7997b47f0e153c0",
+      "bytes": 1568
+    },
+    {
+      "file": "efficiency_thresholds.csv",
+      "source": "outputs/study_table/analysis/efficiency_thresholds.csv",
+      "sha256": "4fcbc6f1ae77ee08e830dffdf09da1fc97b3d94ff852f17b331bdc8eaff9be06",
+      "bytes": 31013
+    },
+    {
+      "file": "efficiency_thresholds_aggregate.csv",
+      "source": "outputs/study_table/analysis/efficiency_thresholds_aggregate.csv",
+      "sha256": "5531dc491361a98b96261a0e3485dd48b3b9b4f3d82376ecc40c9d4cda86f061",
+      "bytes": 10271
+    },
+    {
+      "file": "resources_by_run.csv",
+      "source": "outputs/study_table/analysis/resources_by_run.csv",
+      "sha256": "9fe5d20df6b1b18cd98c1dce91ce3966fcb6325d5c791381a2b8c9ce1bf1394d",
+      "bytes": 3665
+    },
+    {
+      "file": "experimental_configurations.csv",
+      "source": "outputs/study_table/analysis/experimental_configurations.csv",
+      "sha256": "be65b0ecf4c39862ed4eea2ba48dfd2890bbb0393e401419ef1c295efddb6555",
+      "bytes": 25573
+    },
+    {
+      "file": "composition_accuracy_by_run.csv",
+      "source": "outputs/study_table/analysis/composition_accuracy_by_run.csv",
+      "sha256": "32cfcc575bd298ad9675113a3df612a1e6cf9effcfe679dfd7b8b4a2dc681a1b",
+      "bytes": 24507
+    },
+    {
+      "file": "composition_divergences.csv",
+      "source": "outputs/study_table/analysis/composition_divergences.csv",
+      "sha256": "94fc0b4bbb851e044b5c428855f568db73bb8f7d0b9264a44666aeb2091d895f",
+      "bytes": 55199
+    },
+    {
+      "file": "sensitivity_accuracy_by_run.csv",
+      "source": "outputs/study_table/analysis/sensitivity_accuracy_by_run.csv",
+      "sha256": "f38a06cbebd95cb951ae6c584572e0d81bab56b730abf334a2d704762a235d56",
+      "bytes": 40668
+    },
+    {
+      "file": "query_pair_correctness_by_depth.csv",
+      "source": "outputs/study_table/analysis/query_pair_correctness_by_depth.csv",
+      "sha256": "49dfa10aac34f78e81db6945bb44f2a7ecfef390c927b2f25d8dbc128d8bf261",
+      "bytes": 17774
+    },
+    {
+      "file": "probes_aggregate.csv",
+      "source": "outputs/study_table/analysis/probes_aggregate.csv",
+      "sha256": "44cee87e3edbee9763f74f1253002162cbf05781d35b5c34cabbbeaf4638f6b5",
+      "bytes": 21474
+    },
+    {
+      "file": "head_ablations_aggregate.csv",
+      "source": "outputs/study_table/analysis/head_ablations_aggregate.csv",
+      "sha256": "6d890498dddece6045a646da92da3b5eb6b6552f9ba3a8b95e40f890521ef91f",
+      "bytes": 8799
+    },
+    {
+      "file": "patching_aggregate.csv",
+      "source": "outputs/study_table/analysis/patching_aggregate.csv",
+      "sha256": "ddfc4d172de60163479b65d3f73a0d719e29ab0bff9cb370df78a370fd264ae7",
+      "bytes": 45860
+    },
+    {
+      "file": "state_interchange_aggregate.csv",
+      "source": "outputs/study_table/analysis/state_interchange_aggregate.csv",
+      "sha256": "aaaa545847b584a2661918f5e656d43c5f083be03de89362e1dda3963293f608",
+      "bytes": 10012
+    },
+    {
+      "file": "invariance_aggregate.csv",
+      "source": "outputs/study_table/analysis/invariance_aggregate.csv",
+      "sha256": "85bae520a601555b6a66f5c664b0a0bff7fae630e884698698728bf377aea638",
+      "bytes": 7850
+    },
+    {
+      "file": "invariance_equivariance_aggregate.csv",
+      "source": "outputs/study_table/analysis/invariance_equivariance_aggregate.csv",
+      "sha256": "c6c6371661cdb0f21cc4b9c66a2ba426f6059c291b7a528e9f289fab3b1e1d8f",
+      "bytes": 7948
+    },
+    {
+      "file": "identity_position_associations.csv",
+      "source": "outputs/study_table/analysis/identity_position_associations.csv",
+      "sha256": "d76c38ef5b69b0e5ac8d2417aefbd3d0325b5a9f6b2ad641195e5afd1cf5ef65",
+      "bytes": 2546
+    },
+    {
+      "file": "marginal_target_entropy.csv",
+      "source": "outputs/study_table/analysis/marginal_target_entropy.csv",
+      "sha256": "7663b0ecd71b35764a4c4fd6f1251545ed4fb69953660cb6332b7df315d89fc3",
+      "bytes": 2408
+    },
+    {
+      "file": "queried_path_overlaps.csv",
+      "source": "outputs/study_table/analysis/queried_path_overlaps.csv",
+      "sha256": "d688c3e7829fb0d18ca76332392c8490624bfb3790e04ac182d6d92b7046bc5b",
+      "bytes": 2760
+    },
+    {
+      "file": "baselines.json",
+      "source": "outputs/study_table/analysis/baselines.json",
+      "sha256": "471d12eb1562112c950516c897bb33d6e6f957962601e48ec51e821f4b7e0f4f",
+      "bytes": 30915
+    },
+    {
+      "file": "results_snapshot.json",
+      "source": "outputs/study_table/analysis/results_snapshot.json",
+      "sha256": "27736d898fff00f2dbd2bd56fcea1dfeae95cd65185cd7cd1aed95e66e0e26bf",
+      "bytes": 4622
+    },
+    {
+      "file": "SUPPLEMENTARY_TABLES.md",
+      "source": "outputs/study_table/analysis/SUPPLEMENTARY_TABLES.md",
+      "sha256": "3f76e11baaa21adf3c7dad0b34a0ace8a777e9f1042b47ef63ab996b4c111f8e",
+      "bytes": 4046
+    },
+    {
+      "file": "accuracy_vs_depth.pdf",
+      "source": "outputs/study_table/analysis/accuracy_vs_depth.pdf",
+      "sha256": "86a034e396bfb3e75fb4eac318c3d5d0727c28bb2d1a47301284790e618f6853",
+      "bytes": 27359
+    },
+    {
+      "file": "controlled_depth_generalization.pdf",
+      "source": "outputs/study_table/analysis/controlled_depth_generalization.pdf",
+      "sha256": "e4b2d07a2ae7026cc8cd7c27193248db79d0dc70c38cd1b9fc48dd085b95cc11",
+      "bytes": 34118
+    },
+    {
+      "file": "learning_efficiency.pdf",
+      "source": "outputs/study_table/analysis/learning_efficiency.pdf",
+      "sha256": "efe2f5fe079e38a7f14f452e913d132930e6a171c94af4ef1c6a8e979ddff6ef",
+      "bytes": 47295
+    },
+    {
+      "file": "accuracy_vs_compound_divergence.pdf",
+      "source": "outputs/study_table/analysis/accuracy_vs_compound_divergence.pdf",
+      "sha256": "fbcee64c6ce018762c7514b544d2f57786b1df1c77f130b4da79b80fe74ccfa8",
+      "bytes": 25623
+    },
+    {
+      "file": "probes_trained_CLS.pdf",
+      "source": "outputs/study_table/analysis/probes_trained_CLS.pdf",
+      "sha256": "4d8453fa88ef8938074dde8941a991d1718219139135033829f7b2e2770ee5ce",
+      "bytes": 36062
+    },
+    {
+      "file": "state_interchange.pdf",
+      "source": "outputs/study_table/analysis/state_interchange.pdf",
+      "sha256": "9df5e79df93b95391ff0338f6c146062e3a45bdf4d9f28964f2d57d073a35575",
+      "bytes": 29159
+    },
+    {
+      "file": "loss_sensitivity_learning.pdf",
+      "source": "outputs/study_table/analysis/loss_sensitivity_learning.pdf",
+      "sha256": "54578013d1b5e66ab6fc8319083e31120c89cdf1bd84276a4174a3935740a93e",
+      "bytes": 29921
+    },
+    {
+      "file": "loss_sensitivity_generalization.pdf",
+      "source": "outputs/study_table/analysis/loss_sensitivity_generalization.pdf",
+      "sha256": "7ce4da546b9ad56a9bb084f5f2fb30681d51757b74281d411f774a75fbf9fa72",
+      "bytes": 23541
+    },
+    {
+      "file": "protocol_freeze.json",
+      "source": "outputs/study_table/protocol_freeze.json",
+      "sha256": "af6d65a45f085e0f255b6b490b4e6621cda5ff707aabc1e9775fcbb0cd42bd3e",
+      "bytes": 1320
+    },
+    {
+      "file": "protocol_selection.json",
+      "source": "outputs/study_table/protocol_selection.json",
+      "sha256": "80cf996681a75b5f76894cc0c70a7ba9bc4229c21afa64526b08eab43a4416c5",
+      "bytes": 640
+    },
+    {
+      "file": "matched_controls.json",
+      "source": "outputs/study_table/matched_controls.json",
+      "sha256": "b78a39d8a294404560196db54e666677883c5129ed298e21683f3dde52f0c69f",
+      "bytes": 17847
+    },
+    {
+      "file": "deliverable_verification.json",
+      "source": "outputs/study_table/deliverable_verification.json",
+      "sha256": "f4968f2fde1ad62358a3d2a7e053bb92a6f470e4ec092fe575a52ab0b107d21d",
+      "bytes": 29581
+    }
+  ],
+  "scope": "Public subset of the audited study. Original artifact hashes retained. Machine-specific metadata and local instructions omitted."
+}

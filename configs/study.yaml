@@ -1,0 +1,14 @@
+# Protocol record. The experiments CLI implements these fixed matched controls.
+experiments: [A, B]
+conditions: [final, repeated, intermediate]
+seeds: [11, 22, 33]
+train_examples_A: 32768
+train_examples_B: 32769
+validation_examples: 1536
+test_examples_per_depth: 1024
+test_depths: [1, 2, 3, 4, 5, 6, 7, 8]
+initial_steps: 5000
+batch_size: 32
+termination_policy: absorbing
+output_classes: 80
+supervised_head_weighting: average

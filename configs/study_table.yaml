@@ -1,0 +1,33 @@
+# Separate validation-driven input-representation family.
+experiments: [A, B]
+conditions: [final, repeated, intermediate]
+seeds: [11, 22, 33]
+train_examples_A: 32768
+train_examples_B: 32769
+validation_examples: 1536
+test_examples_per_depth: 1024
+test_depths: [1, 2, 3, 4, 5, 6, 7, 8]
+initial_steps: 5000
+final_steps: 20000
+preserved_milestones: [5000, 10000]
+batch_size: 32
+embedding_scale: 1.0
+input_representation: binding_pairs
+hidden_dimension: 64
+identifier_embedding_dimension: 32
+num_layers: 3
+num_heads: 4
+feedforward_dimension: 128
+positional_encoding: sinusoidal
+CLS: query_conditioned
+termination_policy: absorbing
+output_classes: 80
+supervised_head_weighting: average
+optimizer: AdamW
+learning_rate: 0.001
+weight_decay: 0.01
+gradient_clip: 1.0
+dropout: 0.1
+validation_interval: 250
+deterministic: true
+precision: float32

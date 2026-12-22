@@ -1,0 +1,178 @@
+{
+  "primary": [
+    {
+      "experiment": "A",
+      "condition": "final",
+      "original_depth3": {
+        "mean": 0.9407552083333334,
+        "sample_sd": 0.018015747528674103,
+        "n_seeds": 3
+      },
+      "original_depth1_2_macro": {
+        "mean": 0.6539713541666666,
+        "sample_sd": 0.0036648210446607104,
+        "n_seeds": 3
+      },
+      "original_depth4_8_macro": {
+        "mean": 0.9513671875000002,
+        "sample_sd": 0.001171874999999989,
+        "n_seeds": 3
+      },
+      "two_chain_depth3": {
+        "mean": 0.7340494791666666,
+        "sample_sd": 0.09430951471746364,
+        "n_seeds": 3
+      },
+      "two_chain_depth8": {
+        "mean": 0.4934895833333333,
+        "sample_sd": 0.005886439231779012,
+        "n_seeds": 3
+      }
+    },
+    {
+      "experiment": "A",
+      "condition": "repeated",
+      "original_depth3": {
+        "mean": 0.6901041666666666,
+        "sample_sd": 0.017064247945418175,
+        "n_seeds": 3
+      },
+      "original_depth1_2_macro": {
+        "mean": 0.5838216145833334,
+        "sample_sd": 0.007569671845204092,
+        "n_seeds": 3
+      },
+      "original_depth4_8_macro": {
+        "mean": 0.755859375,
+        "sample_sd": 0.007039383316773465,
+        "n_seeds": 3
+      },
+      "two_chain_depth3": {
+        "mean": 0.4342447916666667,
+        "sample_sd": 0.0028190931112774694,
+        "n_seeds": 3
+      },
+      "two_chain_depth8": {
+        "mean": 0.4915364583333333,
+        "sample_sd": 0.0094848973205296,
+        "n_seeds": 3
+      }
+    },
+    {
+      "experiment": "A",
+      "condition": "intermediate",
+      "original_depth3": {
+        "mean": 1.0,
+        "sample_sd": 0.0,
+        "n_seeds": 3
+      },
+      "original_depth1_2_macro": {
+        "mean": 0.294921875,
+        "sample_sd": 0.020836512005226435,
+        "n_seeds": 3
+      },
+      "original_depth4_8_macro": {
+        "mean": 0.18665364583333333,
+        "sample_sd": 0.012067299212601733,
+        "n_seeds": 3
+      },
+      "two_chain_depth3": {
+        "mean": 1.0,
+        "sample_sd": 0.0,
+        "n_seeds": 3
+      },
+      "two_chain_depth8": {
+        "mean": 0.24381510416666666,
+        "sample_sd": 0.016115747128237715,
+        "n_seeds": 3
+      }
+    },
+    {
+      "experiment": "B",
+      "condition": "final",
+      "original_depth3": {
+        "mean": 0.9993489583333334,
+        "sample_sd": 0.001127637244510988,
+        "n_seeds": 3
+      },
+      "original_depth1_2_macro": {
+        "mean": 1.0,
+        "sample_sd": 0.0,
+        "n_seeds": 3
+      },
+      "original_depth4_8_macro": {
+        "mean": 0.5880859375,
+        "sample_sd": 0.1789561372858322,
+        "n_seeds": 3
+      },
+      "two_chain_depth3": {
+        "mean": 0.9990234375,
+        "sample_sd": 0.0016914558667664816,
+        "n_seeds": 3
+      },
+      "two_chain_depth8": {
+        "mean": 0.3736979166666667,
+        "sample_sd": 0.056483258402979096,
+        "n_seeds": 3
+      }
+    },
+    {
+      "experiment": "B",
+      "condition": "repeated",
+      "original_depth3": {
+        "mean": 0.9788411458333334,
+        "sample_sd": 0.019830070847028685,
+        "n_seeds": 3
+      },
+      "original_depth1_2_macro": {
+        "mean": 0.9990234375,
+        "sample_sd": 0.0016914558667664816,
+        "n_seeds": 3
+      },
+      "original_depth4_8_macro": {
+        "mean": 0.7341796875000001,
+        "sample_sd": 0.015069470071062753,
+        "n_seeds": 3
+      },
+      "two_chain_depth3": {
+        "mean": 0.9596354166666666,
+        "sample_sd": 0.028460277336451033,
+        "n_seeds": 3
+      },
+      "two_chain_depth8": {
+        "mean": 0.5022786458333334,
+        "sample_sd": 0.014659284178642842,
+        "n_seeds": 3
+      }
+    },
+    {
+      "experiment": "B",
+      "condition": "intermediate",
+      "original_depth3": {
+        "mean": 0.9996744791666666,
+        "sample_sd": 0.0005638186222554939,
+        "n_seeds": 3
+      },
+      "original_depth1_2_macro": {
+        "mean": 1.0,
+        "sample_sd": 0.0,
+        "n_seeds": 3
+      },
+      "original_depth4_8_macro": {
+        "mean": 0.24765625,
+        "sample_sd": 0.07357969113325788,
+        "n_seeds": 3
+      },
+      "two_chain_depth3": {
+        "mean": 0.9996744791666666,
+        "sample_sd": 0.0005638186222554939,
+        "n_seeds": 3
+      },
+      "two_chain_depth8": {
+        "mean": 0.201171875,
+        "sample_sd": 0.06313006390192963,
+        "n_seeds": 3
+      }
+    }
+  ]
+}
