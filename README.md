@@ -6,6 +6,26 @@
 
 Can a Transformer reuse a learned lookup operation when familiar bindings appear in new combinations or a problem requires more steps? Given 16 shuffled bindings and a query such as `A`, the model must follow references such as `A → C → F → 4` and predict `4`. The reference trajectory supplies training labels only.
 
+## Quick end-to-end example (CPU)
+
+From the repository root, run this command with [uv](https://docs.astral.sh/uv/) installed. No NVIDIA GPU, full study environment or saved checkpoint is required.
+
+```sh
+uv run scripts/quick_demo.py
+```
+
+Allow about a minute on the original laptop. The first run downloads dependencies, so timing depends on the connection and CPU. With the full environment already active, use `python scripts/quick_demo.py` instead.
+
+1. Generate 384 balanced Experiment B training examples and 96 separate validation examples with seed 11.
+2. Train the same three-layer model for 100 updates per feedback condition with matched initialization and batch order.
+3. Reload each checkpoint and evaluate on 32 fresh examples per depth from 1 through 8 for each of the original and two-chain tests.
+4. Compare the two printed accuracy tables with the query-blind largest-basin baseline. The two-chain ceiling of 50% is an expectation. A small sample can exceed it.
+
+Each invocation creates a fresh folder under `outputs/quick_demo/` containing the split manifest, compressed data, per-condition checkpoints, logs, learning curves and `results.json`. The script prints the results path. Add `--steps 5` for a shorter smoke test.
+
+**Scope:** This example exercises the pipeline. Low accuracy is expected after only 100 updates. Use the [saved study results](#results) for the scientific comparison and [full reproduction](#reproduce-the-study) for the original training budget.
+
+
 ## Design
 
 Experiment A trained on 32,768 three-lookup examples. Experiment B trained on 32,769 examples divided equally across one, two and three lookups. Each distribution used three matched seeds (11, 22, 33) and the same three-layer encoder across feedback conditions.
